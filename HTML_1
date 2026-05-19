@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>أخبار - موقع الأخبار الأول</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Tahoma', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1a1a2e;
+        }
+
+        /* الهيدر */
+        header {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        header h1 span {
+            font-size: 32px;
+        }
+
+        /* شريط البحث والتصنيفات */
+        .search-bar {
+            padding: 10px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+            position: sticky;
+            top: 80px;
+            z-index: 99;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            text-align: right;
+        }
+
+        .categories {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px;
+            background: white;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap;
+            position: sticky;
+            top: 145px;
+            z-index: 98;
+        }
+
+        .categories button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 20px;
+            background: #f0f2f5;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .categories button.active {
+            background: #c0392b;
+            color: white;
+        }
+
+        /* محتوى الأخبار */
+        .container {
+            max-width: 600px;
+            margin: auto;
+            padding: 15px;
+            padding-bottom: 80px;
+        }
+
+        .news-card {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+
+        .news-card:active {
+            transform: scale(0.98);
+        }
+
+        .news-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .news-content {
+            padding: 18px;
+        }
+
+        .news-category {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #f0f2f5;
+            border-radius: 15px;
+            font-size: 11px;
+            color: #c0392b;
+            margin-bottom: 10px;
+        }
+
+        .news-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .news-title a {
+            color: #1a1a2e;
+            text-decoration: none;
+        }
+
+        .news-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #999;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        /* شاشة التحميل */
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #c0392b;
+        }
+
+        .loading::after {
+            content: "📰";
+            font-size: 40px;
+            display: block;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* لا توجد نتائج */
+        .no-results {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+
+        /* الفوتر */
+        footer {
+            background: #1a1a2e;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1><span>📰</span> أخبار</h1>
+    <p>أحدث الأخبار من حول العالم</p>
+</header>
+
+<div class="search-bar">
+    <input type="text" id="searchInput" placeholder="🔍 ابحث عن خبر...">
+</div>
+
+<div class="categories" id="categories">
+    <button class="active" data-cat="all">الكل</button>
+    <button data-cat="عربية">🌍 عربية</button>
+    <button data-cat="تقنية">💻 تقنية</button>
+    <button data-cat="رياضة">⚽ رياضة</button>
+    <button data-cat="اقتصاد">💰 اقتصاد</button>
+    <button data-cat="صحة">🏥 صحة</button>
+</div>
+
+<div class="container" id="newsContainer">
+    <div class="loading">جاري تحميل الأخبار...</div>
+</div>
+
+<footer>
+    © 2025 أخبار - جميع الحقوق محفوظة
+</footer>
+
+<script>
+    // قاعدة بيانات الأخبار
+    const newsData = [
+        { title: "السعودية تطلق مدينة نيوم الذكية", desc: "مشروع عملاق يغير مستقبل المنطقة والعالم", image: "https://picsum.photos/id/104/400/200", category: "عربية", date: "2025-01-15", source: "وكالة الأنباء" },
+        { title: "مصر تفوز ببطولة أمم أفريقيا", desc: "المنتخب المصري يحقق اللقب بعد فوز مثير في المباراة النهائية", image: "https://picsum.photos/id/29/400/200", category: "رياضة", date: "2025-01-14", source: "الرياضية" },
+        { title: "الإمارات تطلق أول قمر صناعي عربي", desc: "نقلة نوعية في مجال الفضاء والتكنولوجيا", image: "https://picsum.photos/id/96/400/200", category: "تقنية", date: "2025-01-13", source: "التقنية" },
+        { title: "قطر تستضيف مؤتمر المناخ العالمي", desc: "قادة العالم يجتمعون لإنقاذ الكوكب من التغير المناخي", image: "https://picsum.photos/id/15/400/200", category: "عربية", date: "2025-01-12", source: "البيئة" },
+        { title: "الكويت تكتشف حقل نفطي جديد", desc: "أكبر اكتشاف نفطي خلال العقد الماضي", image: "https://picsum.photos/id/44/400/200", category: "اقتصاد", date: "2025-01-11", source: "الاقتصادية" },
+        { title: "عمان تطلق مشروع السياحة البيئية", desc: "محميات طبيعية جديدة تجذب السياح من العالم", image: "https://picsum.photos/id/96/400/200", category: "عربية", date: "2025-01-10", source: "السياحة" },
+        { title: "البحرين تستضيف معرض التكنولوجيا", desc: "أكبر شركات التكنولوجيا تشارك في المعرض", image: "https://picsum.photos/id/0/400/200", category: "تقنية", date: "2025-01-09", source: "التقنية" },
+        { title: "الأردن يحقق فوز تاريخي في كرة السلة", desc: "المنتخب الأردني يتأهل لكأس العالم لأول مرة", image: "https://picsum.photos/id/1/400/200", category: "رياضة", date: "2025-01-08", source: "الرياضية" },
+        { title: "ليبيا تشهد نمواً اقتصادياً قياسياً", desc: "ارتفاع الناتج المحلي بنسبة 8% خلال العام الماضي", image: "https://picsum.photos/id/2/400/200", category: "اقتصاد", date: "2025-01-07", source: "الاقتصادية" },
+        { title: "المغرب يطلق أول مستشفى ذكي", desc: "نظام صحي متكامل يعتمد على الذكاء الاصطناعي", image: "https://picsum.photos/id/3/400/200", category: "صحة", date: "2025-01-06", source: "الصحة" },
+        { title: "تونس تكتشف لقاحاً جديداً", desc: "لقاح واعد لعلاج الأمراض المزمنة", image: "https://picsum.photos/id/4/400/200", category: "صحة", date: "2025-01-05", source: "الصحة" },
+        { title: "الجزائر تستضيف كأس العرب", desc: "استعدادات مكثفة لاستضافة البطولة العربية", image: "https://picsum.photos/id/5/400/200", category: "رياضة", date: "2025-01-04", source: "الرياضية" },
+        { title: "أحدث هواتف آيفون 16 في الأسواق", desc: "مواصفات خيالية وكاميرات احترافية", image: "https://picsum.photos/id/6/400/200", category: "تقنية", date: "2025-01-03", source: "التقنية" },
+        { title: "الذهب يسجل أعلى سعر في التاريخ", desc: "ارتفاع قياسي بسبب التوترات العالمية", image: "https://picsum.photos/id/7/400/200", category: "اقتصاد", date: "2025-01-02", source: "الاقتصادية" }
+    ];
+
+    let currentCategory = "all";
+    let searchQuery = "";
+
+    function displayNews() {
+        let filtered = newsData;
+
+        // فلترة حسب الفئة
+        if (currentCategory !== "all") {
+            filtered = filtered.filter(news => news.category === currentCategory);
+        }
+
+        // فلترة حسب البحث
+        if (searchQuery !== "") {
+            filtered = filtered.filter(news => 
+                news.title.includes(searchQuery) || 
+                news.desc.includes(searchQuery)
+            );
+        }
+
+        const container = document.getElementById("newsContainer");
+        
+        if (filtered.length === 0) {
+            container.innerHTML = `<div class="no-results">😞 لا توجد أخبار مطابقة لبحثك</div>`;
+            return;
+        }
+
+        let html = "";
+        for (let news of filtered) {
+            html += `
+                <div class="news-card">
+                    <img class="news-image" src="${news.image}" alt="${news.title}" onerror="this.src='https://picsum.photos/400/200?random=1'">
+                    <div class="news-content">
+                        <span class="news-category">${news.category}</span>
+                        <h3 class="news-title">
+                            <a href="#">${news.title}</a>
+                        </h3>
+                        <p class="news-description">${news.desc}</p>
+                        <div class="news-meta">
+                            <span>📰 ${news.source}</span>
+                            <span>📅 ${news.date}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+    }
+
+    // فلترة حسب الفئة
+    const categoryButtons = document.querySelectorAll("#categories button");
+    categoryButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            categoryButtons.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentCategory = btn.getAttribute("data-cat");
+            displayNews();
+        });
+    });
+
+    // فلترة حسب البحث
+    const searchInput = document.getElementById("searchInput");
+    searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        displayNews();
+    });
+
+    // عرض الأخبار عند تحميل الصفحة
+    displayNews();
+</script>
+</body>
+</html>
